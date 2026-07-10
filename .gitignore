@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+build/
+tmp/
+
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+data/*_work.json
+
+# Keep manuscript files local until public release.
+main.tex
+main.pdf
+supplement.tex
+supplement.pdf
+mainNotes.bib
+supplementNotes.bib
+EDITORIAL_NOTES_CN.md
