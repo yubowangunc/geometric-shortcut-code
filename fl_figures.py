@@ -43,32 +43,77 @@ def _panel_label(ax: plt.Axes, label: str) -> None:
 
 
 def draw_network(ax: plt.Axes) -> None:
+    # Node layout matched to the clean reference panel (grey nodes, blue gate marks).
     pos = {
-        0: (-1.12, 0.34), 1: (-0.48, 1.12), 2: (0.55, 0.92),
-        3: (0.38, 0.05), 4: (-0.58, -0.62), 5: (1.28, -0.48),
+        0: (-1.18, 0.02),   # 1  (left)
+        1: (-0.30, 1.02),   # 2  (top-left)
+        2: (0.70, 0.78),    # 3  (top-right)
+        3: (0.05, -0.18),   # 4  (centre)
+        4: (-0.62, -1.02),  # 5  (bottom-left)
+        5: (1.20, -0.92),   # 6  (bottom-right)
     }
-    offsets = [(0.00, 0.08), (0.00, 0.08), (-0.09, 0.01), (0.00, -0.09),
-               (0.09, 0.02), (-0.09, 0.01), (0.07, 0.08), (0.00, -0.09)]
+    # per-edge label placement: (fractional position along edge, perpendicular offset)
+    label_spec = {
+        0: (0.50,  0.135),  # e1  1-2
+        1: (0.50,  0.150),  # e2  2-3
+        2: (0.38,  0.165),  # e3  2-4
+        3: (0.44, -0.185),  # e4  4-5  (below)
+        4: (0.48,  0.175),  # e5  3-6
+        5: (0.50, -0.150),  # e6  1-5  (left/below)
+        6: (0.52, -0.175),  # e7  4-6
+        7: (0.50, -0.170),  # e8  5-6  (below)
+    }
+    gate_blue = "#1f6fb2"
+
+    def gate_marks(x0, y0, x1, y1):
+        """draw two short blue bars (a 'gate' symbol) centred on the edge midpoint,
+        oriented perpendicular to the edge."""
+        mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        ex, ey = x1 - x0, y1 - y0
+        L = np.hypot(ex, ey)
+        ux, uy = ex / L, ey / L          # along edge
+        px, py = -uy, ux                 # perpendicular
+        half = 0.105                     # half-length of each bar
+        sep = 0.070                      # half-separation between the two bars
+        for s in (-sep, sep):
+            cx, cy = mx + ux * s, my + uy * s
+            ax.plot([cx - px * half, cx + px * half],
+                    [cy - py * half, cy + py * half],
+                    color=gate_blue, lw=1.8, solid_capstyle="round", zorder=6)
+
+    # edges + gate marks + labels
     for e, (i, j) in enumerate(EDGES):
-        xs, ys = [pos[i][0], pos[j][0]], [pos[i][1], pos[j][1]]
-        ax.plot(xs, ys, color="0.35", lw=1.6, zorder=1)
-        dx, dy = offsets[e]
-        ax.text(np.mean(xs) + dx, np.mean(ys) + dy, EDGE_LABELS[e], fontsize=7,
-                ha="center", va="center",
-                bbox=dict(boxstyle="round,pad=0.05", fc="white", ec="none", alpha=0.88), zorder=3)
-    norm = mpl.colors.Normalize(vmin=E.min(), vmax=E.max())
-    cmap = mpl.colormaps["viridis_r"]
+        x0, y0 = pos[i]; x1, y1 = pos[j]
+        ax.plot([x0, x1], [y0, y1], color="0.55", lw=1.9, zorder=1,
+                solid_capstyle="round")
+        gate_marks(x0, y0, x1, y1)
+        # label
+        mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        ex, ey = x1 - x0, y1 - y0
+        L = np.hypot(ex, ey); ux, uy = ex / L, ey / L; px, py = -uy, ux
+        frac, perp = label_spec[e]
+        lx = x0 + ex * frac + px * perp
+        ly = y0 + ey * frac + py * perp
+        ax.text(lx, ly, EDGE_LABELS[e], fontsize=8.2, ha="center", va="center",
+                color="0.15", zorder=5)
+
+    # nodes: light grey fill, black outline (uniform, like the reference)
     for i in range(N):
-        radius = 0.17 + 0.07 * np.sqrt(PI[i] / PI.max())
-        ax.add_patch(Circle(pos[i], radius=radius, facecolor=cmap(norm(E[i])),
-                            edgecolor="black", lw=0.9, zorder=4))
-        ax.text(*pos[i], str(i + 1), ha="center", va="center", fontsize=8,
-                fontweight="bold", color="white", zorder=5)
-    ax.text(0.57, 0.04, r"$g_e(t)=\bar g_e y_e(t)$" "\n" r"$\pi_i\propto e^{-E_i}$ fixed",
-            transform=ax.transAxes, ha="center", va="bottom", fontsize=7.5,
-            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.7"))
-    ax.set_xlim(-1.45, 1.55)
-    ax.set_ylim(-0.92, 1.42)
+        ax.add_patch(Circle(pos[i], radius=0.255, facecolor="#ededed",
+                            edgecolor="black", lw=1.6, zorder=4))
+        ax.text(*pos[i], str(i + 1), ha="center", va="center", fontsize=11.5,
+                color="black", zorder=5)
+
+    # legend key: two blue bars + "gate y_e(t)", top-left
+    kx, ky = -1.45, 1.36
+    for s in (-0.034, 0.034):
+        ax.plot([kx + s, kx + s], [ky - 0.090, ky + 0.090],
+                color=gate_blue, lw=1.8, solid_capstyle="round", zorder=6)
+    ax.text(kx + 0.17, ky, r"gate $y_e(t)$", color=gate_blue, fontsize=9.0,
+            ha="left", va="center", zorder=6)
+
+    ax.set_xlim(-1.55, 1.62)
+    ax.set_ylim(-1.38, 1.60)
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_title("Barrier-gated reversible network", pad=1)
@@ -105,8 +150,13 @@ def make_main_figure(metrics: dict[str, object]) -> None:
         ax_b.axvline(switch, color="0.72", lw=0.50)
     ax_b.set_xlabel(r"time $t$")
     ax_b.set_ylabel(r"$\chi^2[p(t)\Vert\pi]$")
-    ax_b.set_title("Steepest is not fastest")
+    ax_b.set_title("Slow is fast: steepest is not fastest")
     ax_b.legend(frameon=False, loc="lower left")
+    ax_b.text(0.97, 0.94, r"$130\times$ vs all-open" "\n" r"$7.05\times$ vs static",
+              transform=ax_b.transAxes, ha="right", va="top", fontsize=7.6)
+    ax_b.text(0.97, 0.51, "locally slower\nthan all-open",
+              transform=ax_b.transAxes, ha="right", va="top", fontsize=7.0,
+              color="#9b3f00")
     _panel_label(ax_b, "(b)")
 
     ax_c = fig.add_subplot(gs[1, 0])
@@ -126,6 +176,11 @@ def make_main_figure(metrics: dict[str, object]) -> None:
     x0, x1 = sw[3], sw[4]
     ax_c.add_patch(Rectangle((x0, 1.52), x1 - x0, 0.96, fill=False,
                              ec="#d55e00", lw=1.6, zorder=6))
+    ax_c.annotate("counter-gate\n(open $\\to$ high $\\to$ open)",
+                  xy=((x0 + x1) / 2, 2.0), xycoords="data",
+                  xytext=(0.44, 0.12), textcoords="axes fraction",
+                  ha="center", va="center", fontsize=7.0, color="#9b3f00",
+                  arrowprops=dict(arrowstyle="->", lw=0.9, color="#d55e00"))
     legend = [Patch(facecolor="#263f6a", edgecolor="none", label="open"),
               Patch(facecolor="#f3f3f3", edgecolor="0.6", label="high barrier")]
     ax_c.legend(handles=legend, frameon=False, loc="upper left", ncol=2,
@@ -149,6 +204,8 @@ def make_main_figure(metrics: dict[str, object]) -> None:
     ax_d.set_ylabel(r"$\chi^2[p(t)\Vert\pi]$")
     ax_d.set_title("Dual: locally faster, globally slower")
     ax_d.legend(frameon=False, loc="lower left")
+    ax_d.text(0.97, 0.94, r"$2.67\times10^3$ vs all-high" "\n" r"$1.76\times$ vs static",
+              transform=ax_d.transAxes, ha="right", va="top", fontsize=7.6)
     _panel_label(ax_d, "(d)")
 
     for ext in ("pdf", "png"):
