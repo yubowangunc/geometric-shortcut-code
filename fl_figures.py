@@ -105,13 +105,8 @@ def make_main_figure(metrics: dict[str, object]) -> None:
         ax_b.axvline(switch, color="0.72", lw=0.50)
     ax_b.set_xlabel(r"time $t$")
     ax_b.set_ylabel(r"$\chi^2[p(t)\Vert\pi]$")
-    ax_b.set_title("Festina lente: steepest is not fastest")
+    ax_b.set_title("Steepest is not fastest")
     ax_b.legend(frameon=False, loc="lower left")
-    ax_b.text(0.97, 0.94, r"$130\times$ vs all-open" "\n" r"$7.05\times$ vs static",
-              transform=ax_b.transAxes, ha="right", va="top", fontsize=7.6)
-    ax_b.text(0.97, 0.51, "locally slower\nthan all-open",
-              transform=ax_b.transAxes, ha="right", va="top", fontsize=7.0,
-              color="#9b3f00")
     _panel_label(ax_b, "(b)")
 
     ax_c = fig.add_subplot(gs[1, 0])
@@ -131,11 +126,6 @@ def make_main_figure(metrics: dict[str, object]) -> None:
     x0, x1 = sw[3], sw[4]
     ax_c.add_patch(Rectangle((x0, 1.52), x1 - x0, 0.96, fill=False,
                              ec="#d55e00", lw=1.6, zorder=6))
-    ax_c.annotate("counter-gate\n(open $\to$ high $\to$ open)",
-                  xy=((x0 + x1) / 2, 2.0), xycoords="data",
-                  xytext=(0.44, 0.12), textcoords="axes fraction",
-                  ha="center", va="center", fontsize=7.0, color="#9b3f00",
-                  arrowprops=dict(arrowstyle="->", lw=0.9, color="#d55e00"))
     legend = [Patch(facecolor="#263f6a", edgecolor="none", label="open"),
               Patch(facecolor="#f3f3f3", edgecolor="0.6", label="high barrier")]
     ax_c.legend(handles=legend, frameon=False, loc="upper left", ncol=2,
@@ -159,8 +149,6 @@ def make_main_figure(metrics: dict[str, object]) -> None:
     ax_d.set_ylabel(r"$\chi^2[p(t)\Vert\pi]$")
     ax_d.set_title("Dual: locally faster, globally slower")
     ax_d.legend(frameon=False, loc="lower left")
-    ax_d.text(0.97, 0.94, r"$2.67\times10^3$ vs all-high" "\n" r"$1.76\times$ vs static",
-              transform=ax_d.transAxes, ha="right", va="top", fontsize=7.6)
     _panel_label(ax_d, "(d)")
 
     for ext in ("pdf", "png"):
