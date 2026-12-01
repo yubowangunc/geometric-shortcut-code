@@ -1,25 +1,15 @@
-.DS_Store
+# Whitelist: the public repository holds only the README, the code, and the figures.
+/*
+!/.gitignore
+!/README.md
+!/code/
+!/figures/
+
+# Never commit environments, caches, or reduced test runs.
+.venv/
 __pycache__/
-*.pyc
-
-build/
-tmp/
-
-*.aux
-*.log
-*.out
-*.toc
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-
-data/*_work.json
-
-# Keep manuscript files local until public release.
-main.tex
-main.pdf
-supplement.tex
-supplement.pdf
-mainNotes.bib
-supplementNotes.bib
-EDITORIAL_NOTES_CN.md
+*.py[cod]
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+code/data/*_quick.json
