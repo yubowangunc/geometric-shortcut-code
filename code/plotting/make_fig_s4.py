@@ -1,4 +1,4 @@
-"""Fig. S4: terminal chi-square gains across final times, from the saved horizon sweep."""
+"""Fig. S4: terminal chi-square gains across final times, from data/figS4_horizon_sweep.json (simulation/sweep_horizon.py)."""
 
 import matplotlib.pyplot as plt
 import numpy as np

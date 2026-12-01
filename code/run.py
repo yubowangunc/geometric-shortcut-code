@@ -19,6 +19,7 @@ TASKS = {
     "optimize-kl": "simulation.optimize_fig1_kl",
     "topology": "simulation.sweep_topology",
     "random-graphs": "simulation.random_graphs",
+    "horizon": "simulation.sweep_horizon",
     "robustness": "simulation.sweep_robustness",
     # numbers and checks quoted in the Supplemental Material
     "numbers": "analysis.six_state_numbers",

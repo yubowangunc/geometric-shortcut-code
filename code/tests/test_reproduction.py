@@ -25,6 +25,7 @@ class ReproductionTests(unittest.TestCase):
             "simulation.optimize_fig1_kl",
             "simulation.sweep_topology",
             "simulation.random_graphs",
+            "simulation.sweep_horizon",
             "simulation.sweep_robustness",
             "analysis.fig2_analysis",
             "analysis.six_state_numbers",

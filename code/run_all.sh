@@ -28,6 +28,7 @@ if [[ "$mode" == quick ]]; then
 elif [[ "$mode" == full ]]; then
   "$python_bin" run.py check-theory
   "$python_bin" run.py check-optimizer
+  "$python_bin" run.py horizon
   "$python_bin" run.py topology
   "$python_bin" run.py random-graphs
   "$python_bin" run.py robustness

@@ -22,7 +22,7 @@ the "computed by" column lists the program that produced the data.
 | Fig. S1: chi-square trajectories of the reference protocols | `plotting/make_fig_s1.py` | none (protocols in `model/fl_model.py`) | n/a |
 | Fig. S2: slow-mode fraction and same-state rate ratio | `plotting/make_fig_s2.py` | none (protocols in `model/fl_model.py`) | n/a |
 | Fig. S3: KL-optimized protocols and switching scores | `plotting/make_fig_s3.py` | `fig1_kl_optimization.json` | `simulation/optimize_fig1_kl.py` |
-| Fig. S4: gains across final times | `plotting/make_fig_s4.py` | `figS4_horizon_sweep.json` | see "Limits" below |
+| Fig. S4: gains across final times | `plotting/make_fig_s4.py` | `figS4_horizon_sweep.json` | `simulation/sweep_horizon.py` |
 | Fig. S5: randomized initial probabilities and state energies | `plotting/make_fig_s5.py` | `figS5_robustness.json` | `simulation/sweep_robustness.py` |
 
 Output file names in `figures/`: `fig1_kl_optimized`, `fig2_generality_v3_no_boxes`,
@@ -36,6 +36,7 @@ Numbers and tables in the SM:
 | Table S3 (chi-square reference protocols), six-state model and initial states | `model/fl_model.py` |
 | Table S4 (gains of both protocol pairs), arrival times, slow-mode elimination | `analysis/six_state_numbers.py` → `data/si_six_state_numbers.json` |
 | Table S5 (KL-optimized protocols) | `data/fig1_kl_optimization.json` |
+| Table S6 (gains across final times) | `data/figS4_horizon_sweep.json` |
 | Table S7 (network ensembles), Spearman correlations | `analysis/network_table.py` |
 | Commutator and slow-mode-elimination checks | `analysis/derivation_checks.py` |
 | Check of the sweep optimizer on the six-state example | `analysis/validate_optimizer.py` |
@@ -68,23 +69,20 @@ Single tasks, from the `code/` directory (`python run.py --help` lists them):
 .venv/bin/python run.py numbers       # six-state numbers of the SM
 .venv/bin/python run.py network-table # SM Table S7
 .venv/bin/python run.py optimize-kl   # redo the Fig. 1 optimization
+.venv/bin/python run.py horizon       # redo the Fig. S4 sweep (about one minute)
 .venv/bin/python run.py test          # regression tests
 ```
 
 `bash code/run_all.sh quick` runs reduced sweeps as a workflow check and writes
-`*_quick.json` files; `bash code/run_all.sh full` reruns the network and
+`*_quick.json` files; `bash code/run_all.sh full` reruns the horizon, network, and
 robustness sweeps (the topology sweep takes about 35 minutes on one core).
 
 Tested with Python 3.14.2. Direct dependencies are in
 `code/environment/requirements.txt`; exact versions are in
 `code/environment/requirements-lock.txt`.
 
-## Limits
+## Notes
 
-- Fig. S4 is drawn from the saved sweep `data/figS4_horizon_sweep.json`. The
-  program that produced it, `reoptimize_studies.py`, belongs to the first
-  version of this repository and is available in its git history; it has not
-  been ported to the current layout.
 - `figures/figS_modal_geometry.pdf` and `figures/fig2_generality_v3_no_boxes.pdf`
   were drawn with an earlier font setup. The current scripts reproduce the same
   curves and points; text rendering can differ slightly.
