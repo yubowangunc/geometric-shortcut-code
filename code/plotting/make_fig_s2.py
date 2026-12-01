@@ -19,7 +19,7 @@ from plotting.style import panel_label, set_plot_style
 
 
 def main() -> None:
-    """Show the local sacrifice and the modal reward behind festina lente relaxation."""
+    """Draw the four panels and save figures/figS_modal_geometry.pdf."""
     set_plot_style()
     acc = modal_geometry_data(
         Q_ACCEL, PROTO_ACCEL, YMIN_ACCEL, Y_STATIC_ACCEL, maximize=False, n=1001
