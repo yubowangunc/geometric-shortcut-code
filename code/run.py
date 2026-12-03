@@ -24,6 +24,7 @@ TASKS = {
     # numbers and checks quoted in the Supplemental Material
     "numbers": "analysis.six_state_numbers",
     "network-table": "analysis.network_table",
+    "bottleneck-modes": "analysis.bottleneck_modes",
     "check-theory": "analysis.derivation_checks",
     "check-optimizer": "analysis.validate_optimizer",
 }

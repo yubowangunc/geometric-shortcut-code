@@ -38,6 +38,7 @@ Numbers and tables in the SM:
 | Table S5 (KL-optimized protocols) | `data/fig1_kl_optimization.json` |
 | Table S6 (gains across final times) | `data/figS4_horizon_sweep.json` |
 | Table S7 (network ensembles), Spearman correlations | `analysis/network_table.py` |
+| Slowest mode of the bottleneck networks | `analysis/bottleneck_modes.py` |
 | Commutator and slow-mode-elimination checks | `analysis/derivation_checks.py` |
 | Check of the sweep optimizer on the six-state example | `analysis/validate_optimizer.py` |
 
