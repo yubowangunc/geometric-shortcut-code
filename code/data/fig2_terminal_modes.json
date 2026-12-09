@@ -1,8 +1,11 @@
 {
  "objective": "terminal chi-square divergence",
  "basis": "slowest nonstationary eigenvector of the all-open generator",
- "x_definition": "(slow_open_sq - slow_timed_sq) / chi_open",
- "reference_curve": "x = 1 - 1 / gain",
+ "notation": "'timed' is the best-found timed protocol, written 'optimized' in Fig. 2(b)",
+ "r_c_definition": "slow_mode_reduction = (slow_open_sq - slow_timed_sq) / chi_open",
+ "r_chi_definition": "total_reduction = (chi_open - chi_timed) / chi_open = 1 - 1 / gain",
+ "r_rest_definition": "other_mode_reduction = total_reduction - slow_mode_reduction",
+ "reference_line": "r_chi = r_c (no net change in the other modes)",
  "provenance": {
   "method": "seeded all-open reconstruction and saved terminal amplitude ratios",
   "seed": 2026,
@@ -14,8 +17,8 @@
   "gain_above_1p1": 4674,
   "slow_mode_more_than_half_of_net_reduction": 4372,
   "majority_fraction_among_gain_above_1p1": 0.9353872486093282,
-  "minimum_x": -0.10821153618801038,
-  "maximum_x": 0.9999999998602405,
+  "minimum_r_c": -0.10821153618801038,
+  "maximum_r_c": 0.9999999998602405,
   "minimum_gain": 0.9999999999999201,
   "maximum_gain": 2144560606.9041014
  },

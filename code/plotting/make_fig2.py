@@ -1,7 +1,8 @@
 """Draw the two-panel Figure 2 from the saved network ensembles.
 
 (a) Arrival-time saving distributions for exhaustive and random graph samples.
-(b) Gain versus the terminal error reduction from the all-open slowest mode.
+(b) Slowest-mode reduction r_c against total reduction r_chi of the terminal chi-square,
+    both divided by the all-open terminal chi-square.
 """
 
 import hashlib
@@ -112,13 +113,13 @@ def plot_saving_distributions(ax, sw, rg):
     plabel(ax, "(a)")
 
 
-def plot_slow_mode_gain(ax, modes):
-    """Figure 2(b): compare slow-mode and total terminal error reductions."""
-    gain = np.array([r["gain"] for r in modes["results"]])
-    x = np.array([r["slow_mode_reduction"] for r in modes["results"]])
+def plot_slow_mode_share(ax, modes):
+    """Figure 2(b): slowest-mode reduction r_c against total reduction r_chi."""
+    r_c = np.array([r["slow_mode_reduction"] for r in modes["results"]])
+    r_chi = np.array([r["total_reduction"] for r in modes["results"]])
     ax.scatter(
-        x,
-        gain,
+        r_c,
+        r_chi,
         color="#287b9a",
         s=5,
         alpha=0.40,
@@ -126,27 +127,22 @@ def plot_slow_mode_gain(ax, modes):
         rasterized=True,
         zorder=2,
     )
-    ax.set_yscale("log")
-    ymax = 10 ** np.ceil(np.log10(gain.max()))
-    reference_gain = np.geomspace(1, ymax, 1200)
-    ax.plot(
-        1 - 1 / reference_gain, reference_gain,
-        color="0.18", lw=1.1, ls=(0, (4, 2.5)),
-        label="Slow-mode reduction = total reduction\n" + r"$x=1-1/R$",
-        zorder=3,
+    # On the dashed line r_chi = r_c the other modes have no net effect.
+    ax.plot([0, 1], [0, 1], color="0.18", lw=1.1, ls=(0, (4, 2.5)), zorder=3)
+    ax.set_xlabel(
+        r"$[\,|c_{1,\rm open}|^2-|c_{1,\rm optimized}|^2\,]/\chi^2_{\rm open}$"
     )
-    ax.set_xlabel(r"Slow-mode error reduction, $x$")
-    ax.set_ylabel(r"gain $R=\chi^2_{\rm open}(T)/\chi^2_{\rm timed}(T)$")
-    ax.set_xlim(min(-0.04, float(x.min()) - 0.04), max(1.04, float(x.max()) + 0.04))
-    ax.set_ylim(0.7, ymax)
+    ax.set_ylabel(r"$[\,\chi^2_{\rm open}-\chi^2_{\rm optimized}\,]/\chi^2_{\rm open}$")
+    ax.set_xlim(min(-0.04, float(r_c.min()) - 0.04), 1.04)
+    ax.set_ylim(-0.04, 1.04)
     ax.set_xticks(np.r_[-0.1, np.arange(0, 1.01, 0.2)])
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
     ax.axvline(0, color="0.8", lw=0.6, zorder=0)
-    ax.axhline(1, color="0.8", lw=0.6, zorder=0)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.5, handlelength=2.3)
+    ax.axhline(0, color="0.8", lw=0.6, zorder=0)
     plabel(ax, "(b)")
 
 
-def main(output_stem="fig2_generality_v3_no_boxes"):
+def main(output_stem="fig2_generality"):
     """Generate Figure 2 from existing results without rerunning sweep optimization."""
     FIG.mkdir(parents=True, exist_ok=True)
     source = DATA / "fig2_topology_sweep.json"
@@ -162,7 +158,7 @@ def main(output_stem="fig2_generality_v3_no_boxes"):
         width_ratios=(1.0, 1.18),
     )
     plot_saving_distributions(fig.add_subplot(grid[0, 0]), sweep["results"], random_graphs)
-    plot_slow_mode_gain(fig.add_subplot(grid[0, 1]), modes)
+    plot_slow_mode_share(fig.add_subplot(grid[0, 1]), modes)
     for ext in ("pdf", "png"):
         fig.savefig(f"{FIG}/{output_stem}.{ext}", dpi=400 if ext == "png" else None)
     print("Figure 2 written; terminal-mode decomposition:", modes["summary"])

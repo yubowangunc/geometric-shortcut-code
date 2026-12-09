@@ -30,6 +30,8 @@ class ReproductionTests(unittest.TestCase):
             "analysis.fig2_analysis",
             "analysis.six_state_numbers",
             "analysis.network_table",
+            "analysis.bottleneck_modes",
+            "analysis.three_state_example",
             "analysis.derivation_checks",
             "analysis.validate_optimizer",
         ]
@@ -92,6 +94,17 @@ class ReproductionTests(unittest.TestCase):
             result["slow_mode_reduction"] + result["other_mode_reduction"],
             (chi_open - chi_timed) / chi_open, places=12,
         )
+
+    def test_three_state_single_switch_gain(self):
+        from scipy.optimize import minimize_scalar
+
+        from analysis import three_state_example as chain
+
+        best = minimize_scalar(lambda tau: chain.chi2(chain.single_switch(tau)),
+                               bounds=(0.0, chain.T), method="bounded", options={"xatol": 1e-12})
+        gain = chain.chi2(chain.step(chain.Q0, np.ones(2), chain.T)) / best.fun
+        self.assertAlmostEqual(best.x * chain.GAMMA_1, 0.2036, places=3)
+        self.assertAlmostEqual(gain, 50.8, places=1)
 
 
 if __name__ == "__main__":

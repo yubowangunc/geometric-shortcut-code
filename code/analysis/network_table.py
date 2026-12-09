@@ -1,11 +1,10 @@
 """SI Table S7 and the network statistics quoted in the Supplemental Material.
 
-Reads the saved network sweeps and prints the table rows, the Spearman correlations
-of the gain, and the summary of the terminal slow-mode decomposition of Fig. 2(b).
+Reads the saved network sweeps and prints the table rows and the summary of the
+terminal slow-mode decomposition of Fig. 2(b).
 """
 
 import numpy as np
-from scipy.stats import spearmanr
 
 from analysis.fig2_analysis import terminal_mode_data
 from common.io_utils import read_json
@@ -39,12 +38,6 @@ def main():
         print("%-22s | %3.0f%% | %8.3g | %.2f | %.2f | %3.0f%%" % (
             row["ensemble"], 100 * row["frac_gt_1p1"], row["gain_median"],
             row["dt_median"], row["dt_p90"], 100 * row["c1_flip"]))
-    results = sweep["results"]
-    log_gain = np.log([r["gain"] for r in results])
-    print("Spearman correlation of the gain (N=3-6) with:")
-    for label, key in (("initial slow-mode weight", "overlap"),
-                       ("noncommuting edge pairs", "noncomm_pairs"), ("edge count", "E")):
-        print("  %-26s %+.2f" % (label, spearmanr([r[key] for r in results], log_gain)[0]))
     print("terminal slow-mode decomposition:", terminal_mode_data(sweep)["summary"])
 
 
